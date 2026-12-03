@@ -1,0 +1,13 @@
+cloud:
+  provider: gcp
+  region: us-central1
+  cluster: harbor-gke-dev
+
+serviceAccount:
+  # GKE Workload Identity Federation. Lesson 07 fills in the Google service account.
+  annotations: {}
+  # iam.gke.io/gcp-service-account: harbor-api@PROJECT_ID.iam.gserviceaccount.com
+
+ingress:
+  enabled: false
+  className: gce

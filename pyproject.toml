@@ -1,0 +1,28 @@
+[project]
+name = "agent-platform-course"
+version = "0.1.0"
+description = "Build a multi-tenant AI agent platform with ARK on EKS, AKS, and GKE, one tagged block at a time."
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+pythonpath = ["services/api"]
+testpaths = ["tests"]
+addopts = "-q --cov=app --cov-report=term-missing"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["services/api"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "SIM"]
+ignore = ["S104"] # binding 0.0.0.0 is intended inside a container
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S310"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+mypy_path = "services/api"
+explicit_package_bases = true

@@ -1,0 +1,13 @@
+# A work order. Apply it, then read the answer:
+#   kubectl -n tenant-alpha get query hello-harbor -o jsonpath='{.status}'
+# [VERIFY against installed ARK version]
+apiVersion: ark.mckinsey.com/v1alpha1
+kind: Query
+metadata:
+  name: hello-harbor
+  namespace: tenant-alpha
+spec:
+  input: "In one sentence: what does a Kubernetes namespace do?"
+  targets:
+    - type: agent
+      name: helper

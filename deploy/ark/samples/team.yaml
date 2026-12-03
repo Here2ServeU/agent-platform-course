@@ -1,0 +1,13 @@
+# Two crew members take turns: triage first, then the summary. [VERIFY against installed ARK version]
+apiVersion: ark.mckinsey.com/v1alpha1
+kind: Team
+metadata:
+  name: incident-crew
+  namespace: tenant-bravo
+spec:
+  strategy: sequential
+  members:
+    - type: agent
+      name: triage
+    - type: agent
+      name: summarizer

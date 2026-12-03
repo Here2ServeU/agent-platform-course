@@ -1,0 +1,14 @@
+# A read-only tool server for tenant-alpha. [VERIFY against installed ARK version]
+apiVersion: ark.mckinsey.com/v1alpha1
+kind: MCPServer
+metadata:
+  name: runbook-tools
+  namespace: tenant-alpha
+spec:
+  transport: http
+  address:
+    valueFrom:
+      serviceRef:
+        name: runbook-tools
+        port: 8080
+        path: /mcp

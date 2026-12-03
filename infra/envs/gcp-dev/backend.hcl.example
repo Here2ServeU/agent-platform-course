@@ -1,0 +1,3 @@
+# cp backend.hcl.example backend.hcl && terraform init -backend-config=backend.hcl
+bucket = "REPLACE-tfstate-bucket" # GCS locks state automatically
+prefix = "agent-platform/gcp-dev"

@@ -1,0 +1,13 @@
+tenant:
+  name: charlie
+  displayName: Tenant Charlie
+  tier: standard
+
+access:
+  adminGroup: "33333333-3333-3333-3333-111111111111"
+  developerGroup: ""
+  viewerGroup: ""
+
+# Charlie has a berth but no crew yet: isolation first, agents later.
+ark:
+  enabled: false

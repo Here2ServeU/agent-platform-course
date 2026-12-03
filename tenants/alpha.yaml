@@ -1,0 +1,18 @@
+# A tenant joins the platform by pull request: add one file like this one.
+# Every ID below is synthetic.
+tenant:
+  name: alpha
+  displayName: Tenant Alpha
+  tier: standard
+
+access:
+  adminGroup: "11111111-1111-1111-1111-111111111111"
+  developerGroup: "11111111-1111-1111-1111-222222222222"
+  viewerGroup: ""
+
+ark:
+  enabled: true
+  agents:
+    - name: helper
+      description: Answers questions about this tenant's own runbooks.
+      prompt: You are a careful platform assistant. Answer briefly. Say "I don't know" when unsure.

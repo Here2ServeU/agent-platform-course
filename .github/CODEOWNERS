@@ -1,0 +1,5 @@
+# Every change needs the owner's review. Tenant and ARK changes are platform changes.
+*                 @Here2ServeU
+/tenants/         @Here2ServeU
+/deploy/ark/      @Here2ServeU
+/infra/           @Here2ServeU

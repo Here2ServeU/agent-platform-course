@@ -1,0 +1,8 @@
+apiVersion: v2
+name: tenant
+description: >-
+  One berth in the harbor: an isolated namespace for one tenant, with quota,
+  limits, RBAC, default-deny networking, a workload identity, and its ARK model.
+type: application
+version: 0.1.0
+appVersion: "0.1.0"

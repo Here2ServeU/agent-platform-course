@@ -1,0 +1,13 @@
+cloud:
+  provider: aws
+  region: us-east-1
+  cluster: harbor-eks-dev
+
+serviceAccount:
+  # EKS Pod Identity or IRSA. Lesson 05 fills in the role ARN from Terraform output.
+  annotations: {}
+  # eks.amazonaws.com/role-arn: arn:aws:iam::111111111111:role/harbor-api-dev
+
+ingress:
+  enabled: false
+  className: alb

@@ -1,0 +1,66 @@
+# One tenant = one values file in tenants/. These are the safe defaults.
+tenant:
+  name: ""          # required: lowercase, becomes the namespace (tenant-<name>)
+  displayName: ""
+  tier: standard    # standard | premium; picks the quota below
+
+# Groups from your identity provider (Entra ID, IAM Identity Center, Google Groups).
+# Synthetic placeholders only; never commit real IDs from a real organization.
+access:
+  adminGroup: ""
+  developerGroup: ""
+  viewerGroup: ""
+
+quota:
+  standard:
+    requests.cpu: "2"
+    requests.memory: 4Gi
+    limits.memory: 8Gi
+    pods: "20"
+    services.loadbalancers: "0"
+    persistentvolumeclaims: "4"
+  premium:
+    requests.cpu: "8"
+    requests.memory: 16Gi
+    limits.memory: 32Gi
+    pods: "60"
+    services.loadbalancers: "0"
+    persistentvolumeclaims: "10"
+
+limitRange:
+  defaultRequest: { cpu: 50m, memory: 64Mi }
+  default: { memory: 256Mi }
+  max: { cpu: "2", memory: 2Gi }
+
+# The agents' service account and its cloud identity (one per cloud, set per cluster).
+identity:
+  serviceAccountName: agents
+  annotations: {}
+  # EKS (IRSA):   eks.amazonaws.com/role-arn: arn:aws:iam::111111111111:role/tenant-alpha-agents
+  # AKS:          azure.workload.identity/client-id: 00000000-0000-0000-0000-000000000000
+  # GKE:          iam.gke.io/gcp-service-account: tenant-alpha@PROJECT_ID.iam.gserviceaccount.com
+  labels: {}
+  # AKS also needs: azure.workload.identity/use: "true" on pods that use it
+
+network:
+  # Where agents may call out to (the model gateway or provider), on 443 only.
+  # Empty list = HTTPS to anywhere outside the cluster; tighten per tenant.
+  egressCidrs: []
+  allowFromNamespaces:
+    - ark-system   # the ARK controller and its services
+
+# ARK resources for this tenant (lesson 09). Requires the ARK CRDs installed.
+ark:
+  enabled: false
+  model:
+    name: default
+    type: openai          # match your ARK version's supported model types
+    modelName: gpt-4o-mini
+    baseUrl: ""           # your model gateway; empty = provider default
+    apiKeySecret:
+      name: model-credentials   # created by External Secrets, never committed
+      key: api-key
+  agents: []
+  # - name: helper
+  #   description: Answers questions about the tenant's own runbooks.
+  #   prompt: You are a careful assistant. Say "I don't know" when unsure.

@@ -1,0 +1,17 @@
+name: Lesson bug
+description: A step, command, or expected output in a lesson is wrong.
+labels: [lesson-bug]
+body:
+  - type: input
+    id: lesson
+    attributes:
+      label: Lesson file
+      placeholder: docs/lessons/06-aks.md
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What is wrong and what it should say
+    validations:
+      required: true

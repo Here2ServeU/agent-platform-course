@@ -1,0 +1,6 @@
+# cp backend.hcl.example backend.hcl && terraform init -backend-config=backend.hcl
+resource_group_name  = "REPLACE-tfstate-rg"
+storage_account_name = "REPLACEtfstate"
+container_name       = "tfstate"
+key                  = "agent-platform/azure-dev.tfstate"
+use_azuread_auth     = true # locking is built in (blob lease)

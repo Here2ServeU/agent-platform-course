@@ -1,0 +1,55 @@
+# Defaults shared by every cloud. Per-cloud files only change what differs.
+replicaCount: 2
+
+image:
+  repository: ghcr.io/OWNER/harbor-api # replaced by the release pipeline
+  tag: ""                              # defaults to .Chart.AppVersion
+  pullPolicy: IfNotPresent
+
+cloud:
+  provider: local
+  region: local
+  cluster: none
+
+serviceAccount:
+  create: true
+  name: ""
+  annotations: {}
+  labels: {}
+
+podLabels: {}
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8080
+
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  host: ""
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    memory: 256Mi
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 70
+
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1
+
+networkPolicy:
+  enabled: true
+
+nodeSelector: {}
+tolerations: []
+affinity: {}

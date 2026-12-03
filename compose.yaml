@@ -1,0 +1,11 @@
+services:
+  api:
+    build: ./services/api
+    image: harbor-api:local
+    ports:
+      - "8080:8080"
+    environment:
+      CLOUD_PROVIDER: local
+      CLOUD_REGION: laptop
+      CLUSTER_NAME: docker-compose
+      LOG_LEVEL: INFO

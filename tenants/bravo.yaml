@@ -1,0 +1,19 @@
+tenant:
+  name: bravo
+  displayName: Tenant Bravo
+  tier: premium
+
+access:
+  adminGroup: "22222222-2222-2222-2222-111111111111"
+  developerGroup: "22222222-2222-2222-2222-222222222222"
+  viewerGroup: "22222222-2222-2222-2222-333333333333"
+
+ark:
+  enabled: true
+  agents:
+    - name: triage
+      description: Reads an alert and suggests the matching runbook step.
+      prompt: You triage alerts. Name the likely cause, the runbook step, and your confidence.
+    - name: summarizer
+      description: Summarizes incident timelines for the team channel.
+      prompt: Summarize the timeline in five bullet points. Never invent events.

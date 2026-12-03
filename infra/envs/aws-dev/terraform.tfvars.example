@@ -1,0 +1,2 @@
+owner       = "course-student"
+my_ip_cidrs = ["203.0.113.10/32"] # replace with your IP: curl -s https://checkip.amazonaws.com

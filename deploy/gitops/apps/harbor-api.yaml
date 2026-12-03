@@ -1,0 +1,25 @@
+# Argo CD Application (lesson 09). One copy per cluster; only the values file changes.
+# Replace OWNER/REPO and pick the values file for the cluster you install it on.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: harbor-api
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/OWNER/REPO.git
+    targetRevision: main
+    path: deploy/charts/harbor-api
+    helm:
+      valueFiles:
+        - values-eks.yaml # or values-aks.yaml / values-gke.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: harbor
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

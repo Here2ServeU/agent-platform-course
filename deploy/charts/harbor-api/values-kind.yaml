@@ -1,0 +1,12 @@
+image:
+  repository: harbor-api
+  tag: local
+  pullPolicy: Never
+
+cloud:
+  provider: local
+  region: laptop
+  cluster: kind-harbor
+
+autoscaling:
+  enabled: false # kind has no metrics-server by default

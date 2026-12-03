@@ -1,0 +1,35 @@
+# Argo CD ApplicationSet (lesson 10): one Application per file in tenants/.
+# Merge a PR that adds tenants/delta.yaml and the berth appears on this cluster.
+# Install one copy per cluster and set CLUSTER_VALUES to that cloud's identity values.
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: tenants
+  namespace: argocd
+spec:
+  goTemplate: true
+  generators:
+    - git:
+        repoURL: https://github.com/OWNER/REPO.git
+        revision: main
+        files:
+          - path: tenants/*.yaml
+  template:
+    metadata:
+      name: "tenant-{{ .tenant.name }}"
+    spec:
+      project: default
+      source:
+        repoURL: https://github.com/OWNER/REPO.git
+        targetRevision: main
+        path: deploy/charts/tenant
+        helm:
+          valueFiles:
+            - "../../../tenants/{{ .tenant.name }}.yaml"
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: "tenant-{{ .tenant.name }}"
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true

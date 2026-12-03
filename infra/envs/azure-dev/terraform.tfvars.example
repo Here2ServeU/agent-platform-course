@@ -1,0 +1,4 @@
+subscription_id        = "00000000-0000-0000-0000-000000000000"
+owner                  = "course-student"
+admin_group_object_ids = ["00000000-0000-0000-0000-000000000000"]
+my_ip_cidrs            = ["203.0.113.10/32"]

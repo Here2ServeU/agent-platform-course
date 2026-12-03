@@ -1,0 +1,5 @@
+The Harbor API is docked on {{ .Values.cloud.provider }} ({{ .Values.cloud.cluster }}).
+
+See it answer:
+  kubectl port-forward svc/{{ include "harbor-api.fullname" . }} 8080:{{ .Values.service.port }}
+  curl http://localhost:8080/api/v1/whereami

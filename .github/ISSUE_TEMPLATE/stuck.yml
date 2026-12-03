@@ -1,0 +1,25 @@
+name: I'm stuck on a lesson
+description: Tell us where you got stuck and what you saw.
+labels: [stuck, learner]
+body:
+  - type: input
+    id: lesson
+    attributes:
+      label: Lesson and tag
+      placeholder: "lesson 05, v0.5.0"
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: The command you ran
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: What you saw (paste the error; remove any keys or IDs)
+      render: shell
+    validations:
+      required: true

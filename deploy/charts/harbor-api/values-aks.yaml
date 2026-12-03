@@ -1,0 +1,17 @@
+cloud:
+  provider: azure
+  region: eastus
+  cluster: harbor-aks-dev
+
+serviceAccount:
+  # Microsoft Entra Workload ID. Lesson 06 fills in the client ID from Terraform output.
+  annotations: {}
+  # azure.workload.identity/client-id: 00000000-0000-0000-0000-000000000000
+  labels: {}
+
+podLabels: {}
+  # azure.workload.identity/use: "true"
+
+ingress:
+  enabled: false
+  className: webapprouting.kubernetes.azure.com

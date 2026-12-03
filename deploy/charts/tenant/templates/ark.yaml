@@ -1,0 +1,49 @@
+{{- /*
+ARK resources for this tenant. The schema follows the ARK custom resources
+(Model, Agent). CRD fields change between ARK releases: before recording lesson 09,
+confirm against your installed version with `kubectl explain model.spec` and
+`kubectl explain agent.spec`, and pin that version in docs/adr/0007-ark-runtime.md.
+*/ -}}
+{{- if .Values.ark.enabled }}
+{{- $ns := include "tenant.namespace" . -}}
+{{- $m := .Values.ark.model -}}
+apiVersion: ark.mckinsey.com/v1alpha1
+kind: Model
+metadata:
+  name: {{ $m.name }}
+  namespace: {{ $ns }}
+  labels:
+    {{- include "tenant.labels" . | nindent 4 }}
+spec:
+  type: {{ $m.type }}
+  model:
+    value: {{ $m.modelName | quote }}
+  config:
+    {{ $m.type }}:
+      {{- with $m.baseUrl }}
+      baseUrl:
+        value: {{ . | quote }}
+      {{- end }}
+      apiKey:
+        valueFrom:
+          secretKeyRef:
+            name: {{ $m.apiKeySecret.name }}
+            key: {{ $m.apiKeySecret.key }}
+{{- range .Values.ark.agents }}
+---
+apiVersion: ark.mckinsey.com/v1alpha1
+kind: Agent
+metadata:
+  name: {{ .name }}
+  namespace: {{ $ns }}
+  labels:
+    {{- include "tenant.labels" $ | nindent 4 }}
+spec:
+  {{- with .description }}
+  description: {{ . | quote }}
+  {{- end }}
+  modelRef:
+    name: {{ $m.name }}
+  prompt: {{ .prompt | quote }}
+{{- end }}
+{{- end }}

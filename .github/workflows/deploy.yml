@@ -1,0 +1,54 @@
+# Manual only: clusters cost money, so nothing here runs on a schedule or on push.
+# Each cloud trusts GitHub through OIDC; there are no long-lived keys in this repo.
+name: deploy
+on:
+  workflow_dispatch:
+    inputs:
+      cloud:
+        description: Which cloud
+        type: choice
+        options: [aws, azure, gcp]
+      action:
+        description: plan only, or apply after review
+        type: choice
+        options: [plan, apply]
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  terraform:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.cloud }}-dev   # add required reviewers on this environment
+    defaults:
+      run:
+        working-directory: infra/envs/${{ inputs.cloud }}-dev
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+
+      - if: inputs.cloud == 'aws'
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - if: inputs.cloud == 'azure'
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - if: inputs.cloud == 'gcp'
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SA }}
+
+      - name: Write backend and variables from repo variables
+        run: |
+          printf '%s\n' "${{ vars.TF_BACKEND_HCL }}" > backend.hcl
+          printf '%s\n' "${{ vars.TF_VARS }}" > terraform.tfvars
+      - run: terraform init -backend-config=backend.hcl -input=false
+      - run: terraform plan -input=false -out=tfplan
+      - if: inputs.action == 'apply'
+        run: terraform apply -input=false tfplan
