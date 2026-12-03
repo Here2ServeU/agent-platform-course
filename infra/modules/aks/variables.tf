@@ -36,9 +36,13 @@ variable "admin_group_object_ids" {
 }
 
 variable "api_server_authorized_ip_ranges" {
-  description = "Who may reach the API server. Set to your own IP for the course."
+  description = "Who may reach the API server, e.g. [\"203.0.113.10/32\"] (your own IP)."
   type        = list(string)
-  default     = []
+
+  validation {
+    condition     = length(var.api_server_authorized_ip_ranges) > 0
+    error_message = "Set at least one CIDR; an open API server is not allowed."
+  }
 }
 
 variable "tags" {

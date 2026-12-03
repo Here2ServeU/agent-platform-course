@@ -71,14 +71,12 @@ resource "google_container_cluster" "this" {
     workload_pool = "${var.project_id}.svc.id.goog"
   }
 
-  dynamic "master_authorized_networks_config" {
-    for_each = length(var.master_authorized_cidrs) > 0 ? [1] : []
-    content {
-      dynamic "cidr_blocks" {
-        for_each = var.master_authorized_cidrs
-        content {
-          cidr_block = cidr_blocks.value
-        }
+  # Only these CIDRs can reach the control plane (your own IP for the course).
+  master_authorized_networks_config {
+    dynamic "cidr_blocks" {
+      for_each = var.master_authorized_cidrs
+      content {
+        cidr_block = cidr_blocks.value
       }
     }
   }
