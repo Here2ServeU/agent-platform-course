@@ -7,13 +7,14 @@ on:
     - cron: "17 6 * * 1" # weekly, catches new CVEs in unchanged code
 permissions:
   contents: read
+  actions: read           # CodeQL reads workflow run info
   security-events: write
 
 jobs:
   secrets:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
       - uses: gitleaks/gitleaks-action@v2
@@ -23,9 +24,9 @@ jobs:
   iac-and-deps:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Scan Terraform, Helm, Dockerfile, and dependencies
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: fs
           scanners: vuln,misconfig,secret
@@ -36,9 +37,9 @@ jobs:
   image:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: docker build -t harbor-api:scan services/api
-      - uses: aquasecurity/trivy-action@0.28.0
+      - uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: harbor-api:scan
           severity: HIGH,CRITICAL
@@ -51,11 +52,15 @@ jobs:
           format: spdx-json
           artifact-name: sbom.spdx.json
 
+  # Code scanning needs a public repo (or GitHub Advanced Security on a private one).
+  # While this repo is private the job is skipped instead of failing; it turns on
+  # automatically when the repo is made public.
   codeql:
+    if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: github/codeql-action/init@v3
+      - uses: actions/checkout@v5
+      - uses: github/codeql-action/init@v4
         with:
           languages: python
-      - uses: github/codeql-action/analyze@v3
+      - uses: github/codeql-action/analyze@v4
