@@ -1,4 +1,5 @@
-# Runtime dependencies, pinned. Renovate opens PRs to update them.
-fastapi==0.115.6
-uvicorn[standard]==0.34.0
-prometheus-client==0.21.1
+# Runtime dependencies, pinned. Renovate/Dependabot open PRs to update them.
+fastapi==0.165.1
+starlette==1.10.0  # pinned directly: older versions have known CVEs (fixed in 1.3.1+)
+uvicorn[standard]==0.55.0
+prometheus-client==0.26.0
