@@ -1,0 +1,30 @@
+# Cost signals per tenant (lesson 11), from CPU and memory actually used.
+# kube-state-metrics copies the namespace label platform.course/tenant onto
+# kube_namespace_labels as label_platform_course_tenant (see the stack values).
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: tenant-cost
+  namespace: monitoring
+  labels:
+    app.kubernetes.io/part-of: agent-platform
+spec:
+  groups:
+    - name: tenant-cost.recording
+      rules:
+        - record: tenant:cpu_cores:rate5m
+          expr: |
+            sum by (label_platform_course_tenant) (
+              rate(container_cpu_usage_seconds_total{container!="",image!=""}[5m])
+              * on (namespace) group_left (label_platform_course_tenant)
+              kube_namespace_labels{label_platform_course_tenant!=""}
+            )
+        - record: tenant:memory_working_set_bytes:sum
+          expr: |
+            sum by (label_platform_course_tenant) (
+              container_memory_working_set_bytes{container!="",image!=""}
+              * on (namespace) group_left (label_platform_course_tenant)
+              kube_namespace_labels{label_platform_course_tenant!=""}
+            )
+        # Model tokens per tenant: add a rule here once you know which metric your
+        # pinned ARK version (or your model gateway) exports. [VERIFY before lesson 11]

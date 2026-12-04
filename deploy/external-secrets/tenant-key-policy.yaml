@@ -1,0 +1,35 @@
+# Guardrail (lesson 09): a tenant may only pull its OWN keys through External Secrets.
+# Without this, anyone with "edit" in tenant-alpha could create an ExternalSecret that
+# reads tenant-bravo's model key from the shared ClusterSecretStore.
+# Needs Kubernetes 1.30+ (ValidatingAdmissionPolicy is GA).
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: tenant-externalsecret-own-keys
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    namespaceSelector:
+      matchExpressions:
+        - { key: platform.course/tenant, operator: Exists }
+    resourceRules:
+      - apiGroups: ["external-secrets.io"]
+        apiVersions: ["*"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["externalsecrets"]
+  variables:
+    - name: prefix
+      expression: "'agent-platform-tenant-' + namespaceObject.metadata.labels['platform.course/tenant'] + '-'"
+  validations:
+    - expression: "!has(object.spec.dataFrom)"
+      message: "Tenants may not use dataFrom (it can pull many keys at once). List each key under data."
+    - expression: "!has(object.spec.data) || object.spec.data.all(d, d.remoteRef.key.startsWith(variables.prefix))"
+      messageExpression: "'A tenant may only read its own keys: ' + variables.prefix + '*'"
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: tenant-externalsecret-own-keys
+spec:
+  policyName: tenant-externalsecret-own-keys
+  validationActions: [Deny]

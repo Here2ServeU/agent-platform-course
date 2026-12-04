@@ -1,0 +1,94 @@
+# SLO for the Harbor API (lesson 11).
+# SLI: share of requests that do NOT return 5xx, excluding probes and /metrics.
+# Target: 99.5%* over 30 days -> error budget 0.5% (0.005).  *practice number
+# Alerts: multi-window, multi-burn-rate (fast = page, slow = ticket).
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: harbor-api-slo
+  namespace: monitoring
+  labels:
+    app.kubernetes.io/part-of: agent-platform
+spec:
+  groups:
+    - name: harbor-api-slo.recording
+      rules:
+        - record: harbor_api:request_errors:ratio_rate5m
+          expr: |
+            sum(rate(http_requests_total{route!~"/healthz|/readyz|/metrics|unmatched",status=~"5.."}[5m]))
+            /
+            sum(rate(http_requests_total{route!~"/healthz|/readyz|/metrics|unmatched"}[5m]))
+        - record: harbor_api:request_errors:ratio_rate30m
+          expr: |
+            sum(rate(http_requests_total{route!~"/healthz|/readyz|/metrics|unmatched",status=~"5.."}[30m]))
+            /
+            sum(rate(http_requests_total{route!~"/healthz|/readyz|/metrics|unmatched"}[30m]))
+        - record: harbor_api:request_errors:ratio_rate1h
+          expr: |
+            sum(rate(http_requests_total{route!~"/healthz|/readyz|/metrics|unmatched",status=~"5.."}[1h]))
+            /
+            sum(rate(http_requests_total{route!~"/healthz|/readyz|/metrics|unmatched"}[1h]))
+        - record: harbor_api:request_errors:ratio_rate2h
+          expr: |
+            sum(rate(http_requests_total{route!~"/healthz|/readyz|/metrics|unmatched",status=~"5.."}[2h]))
+            /
+            sum(rate(http_requests_total{route!~"/healthz|/readyz|/metrics|unmatched"}[2h]))
+        - record: harbor_api:request_errors:ratio_rate6h
+          expr: |
+            sum(rate(http_requests_total{route!~"/healthz|/readyz|/metrics|unmatched",status=~"5.."}[6h]))
+            /
+            sum(rate(http_requests_total{route!~"/healthz|/readyz|/metrics|unmatched"}[6h]))
+        - record: harbor_api:request_errors:ratio_rate1d
+          expr: |
+            sum(rate(http_requests_total{route!~"/healthz|/readyz|/metrics|unmatched",status=~"5.."}[1d]))
+            /
+            sum(rate(http_requests_total{route!~"/healthz|/readyz|/metrics|unmatched"}[1d]))
+        - record: harbor_api:request_errors:ratio_rate3d
+          expr: |
+            sum(rate(http_requests_total{route!~"/healthz|/readyz|/metrics|unmatched",status=~"5.."}[3d]))
+            /
+            sum(rate(http_requests_total{route!~"/healthz|/readyz|/metrics|unmatched"}[3d]))
+
+    - name: harbor-api-slo.alerts
+      rules:
+        # Fast burn: 2% of the 30-day budget in 1 hour, or 5% in 6 hours. Wake someone up.
+        - alert: HarborApiErrorBudgetBurn
+          expr: |
+            (
+              harbor_api:request_errors:ratio_rate1h > (14.4 * 0.005)
+              and
+              harbor_api:request_errors:ratio_rate5m > (14.4 * 0.005)
+            )
+            or
+            (
+              harbor_api:request_errors:ratio_rate6h > (6 * 0.005)
+              and
+              harbor_api:request_errors:ratio_rate30m > (6 * 0.005)
+            )
+          for: 2m
+          labels:
+            severity: page
+          annotations:
+            summary: Harbor API is burning its error budget fast.
+            description: More than 14.4x (1h) or 6x (6h) the allowed error rate for a 99.5% SLO.
+            runbook: docs/runbooks/api-high-error-rate.md
+        # Slow burn: 10% of the budget in 3 days. Open a ticket, no page.
+        - alert: HarborApiErrorBudgetBurnSlow
+          expr: |
+            (
+              harbor_api:request_errors:ratio_rate1d > (3 * 0.005)
+              and
+              harbor_api:request_errors:ratio_rate2h > (3 * 0.005)
+            )
+            or
+            (
+              harbor_api:request_errors:ratio_rate3d > (1 * 0.005)
+              and
+              harbor_api:request_errors:ratio_rate6h > (1 * 0.005)
+            )
+          for: 15m
+          labels:
+            severity: ticket
+          annotations:
+            summary: Harbor API is slowly burning its error budget.
+            runbook: docs/runbooks/api-high-error-rate.md

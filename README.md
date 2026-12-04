@@ -69,7 +69,7 @@ flowchart LR
 | 11 | v0.11.0 | The control tower → OTel, SLOs, cost per tenant | [11](docs/lessons/11-the-control-tower.md) |
 | 12 | v1.0.0 | The customs seal → supply chain + OIDC · *final recap* | [12](docs/lessons/12-sealed-and-signed.md) |
 
-Progress: see [PROGRESS.md](PROGRESS.md). How the lab branches and tags work: [docs/labs.md](docs/labs.md).
+Progress: see [PROGRESS.md](PROGRESS.md). **Members: start with [docs/labs.md](docs/labs.md)**. It explains how to copy the repo and use the lesson branches and tags. You'll need a free GitHub account.
 
 ## Every command
 
@@ -85,6 +85,8 @@ make help
 | `make kind-up deploy-local` | A local Kubernetes cluster with the API on it |
 | `make chart-render` | Renders both charts for every cloud and tenant (no cluster needed) |
 | `make tenant NAME=delta` | Creates a new tenant file, ready for a PR |
+| `./scripts/traffic.sh` | Sends steady traffic so the SLO dashboard has data (lesson 11) |
+| `./scripts/verify-release.sh OWNER/REPO v1.0.0` | Proves an image was signed by this repo's release workflow |
 | `make tf-validate` | Validates all Terraform without any cloud credentials |
 | `make teardown CLOUD=aws` | Destroys a cloud environment so it stops costing money |
 
@@ -110,6 +112,8 @@ tenants/             one YAML file per tenant (onboard by PR)
 deploy/charts/       harbor-api chart + tenant chart
 deploy/ark/          ARK notes and samples (MCPServer, Team, Query)
 deploy/gitops/       Argo CD Application + tenants ApplicationSet
+deploy/external-secrets/  model keys from the cloud secret manager + tenant guardrail
+deploy/observability/     Prometheus, SLO alerts, tenant cost, OTel (prompt redaction)
 deploy/kind/         the practice harbor
 infra/modules/       eks · aks · gke
 infra/envs/          aws-dev · azure-dev · gcp-dev (remote state, tags)

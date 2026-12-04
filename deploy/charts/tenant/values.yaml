@@ -48,6 +48,8 @@ network:
   egressCidrs: []
   allowFromNamespaces:
     - ark-system   # the ARK controller and its services
+  # OTLP traces may go to the OpenTelemetry Collector here (lesson 11). "" = off.
+  telemetryNamespace: monitoring
 
 # ARK resources for this tenant (lesson 09). Requires the ARK CRDs installed.
 ark:
@@ -58,8 +60,16 @@ ark:
     modelName: gpt-4o-mini
     baseUrl: ""           # your model gateway; empty = provider default
     apiKeySecret:
-      name: model-credentials   # created by External Secrets, never committed
+      name: model-credentials   # never committed to Git
       key: api-key
+      # Off: you create the Secret by hand (fine for lesson 09 on camera).
+      # On:  External Secrets copies it from your cloud's secret manager.
+      externalSecret:
+        enabled: false
+        storeKind: ClusterSecretStore
+        storeName: platform-secrets   # see deploy/external-secrets/
+        remoteKey: ""                  # default: agent-platform-tenant-<name>-model-api-key
+        refreshInterval: 1h
   agents: []
   # - name: helper
   #   description: Answers questions about the tenant's own runbooks.

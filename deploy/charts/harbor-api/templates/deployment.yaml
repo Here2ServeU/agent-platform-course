@@ -55,6 +55,8 @@ spec:
               value: {{ .Values.cloud.cluster | quote }}
             - name: APP_VERSION
               value: {{ .Values.image.tag | default .Chart.AppVersion | quote }}
+            - name: CHAOS_ERROR_RATE
+              value: {{ .Values.chaos.errorRate | quote }}
           readinessProbe:
             httpGet:
               path: /readyz
