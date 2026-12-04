@@ -1,0 +1,48 @@
+# OpenTelemetry Collector (lesson 11), Helm chart open-telemetry/opentelemetry-collector.
+# Rule: prompts and model answers never leave the cluster in telemetry.
+mode: deployment
+image:
+  repository: otel/opentelemetry-collector-contrib
+
+config:
+  receivers:
+    otlp:
+      protocols:
+        grpc:
+          endpoint: ${env:MY_POD_IP}:4317
+        http:
+          endpoint: ${env:MY_POD_IP}:4318
+  processors:
+    memory_limiter:
+      check_interval: 1s
+      limit_percentage: 80
+      spike_limit_percentage: 25
+    # 1) Drop attributes that carry prompt or completion text.
+    attributes/redact-prompts:
+      actions:
+        - { key: gen_ai.prompt, action: delete }
+        - { key: gen_ai.completion, action: delete }
+        - { key: gen_ai.input.messages, action: delete }
+        - { key: gen_ai.output.messages, action: delete }
+        - { key: gen_ai.system_instructions, action: delete }
+        - { key: llm.prompts, action: delete }
+        - { key: input.value, action: delete }
+        - { key: output.value, action: delete }
+    # 2) Mask anything that still looks like a secret.
+    redaction:
+      allow_all_keys: true
+      blocked_values:
+        - "sk-[A-Za-z0-9_-]{16,}"          # common API key shape
+        - "(?i)bearer [A-Za-z0-9._-]{16,}" # bearer tokens
+      summary: info
+    batch: {}
+  exporters:
+    # Replace with your trace backend (Tempo, Jaeger, or the cloud's own) when ready.
+    debug:
+      verbosity: basic
+  service:
+    pipelines:
+      traces:
+        receivers: [otlp]
+        processors: [memory_limiter, attributes/redact-prompts, redaction, batch]
+        exporters: [debug]

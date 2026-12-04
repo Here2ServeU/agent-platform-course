@@ -50,17 +50,26 @@ fmt: ## Auto-format Python and Terraform
 typecheck: ## Static type check
 	$(BIN)/mypy services/api/app
 
-chart-lint: ## Lint both Helm charts
-	helm lint $(CHART)
-	helm lint deploy/charts/tenant -f tenants/alpha.yaml
+chart-lint: ## Lint the Helm charts that exist at this lesson's tag
+	@set -e; \
+	if [ -d $(CHART) ]; then helm lint $(CHART); else echo "skip: no harbor-api chart yet"; fi; \
+	if [ -d deploy/charts/tenant ]; then helm lint deploy/charts/tenant -f tenants/alpha.yaml; else echo "skip: no tenant chart yet"; fi
 
-chart-render: ## Render both charts for every cloud and every tenant (no cluster needed)
-	@for v in values-kind values-eks values-aks values-gke; do \
-	  printf "harbor-api %-12s " $$v; helm template harbor-api $(CHART) -f $(CHART)/$$v.yaml > /dev/null && echo ok; \
-	done
-	@for t in tenants/*.yaml; do \
-	  printf "tenant     %-12s " $$(basename $$t .yaml); helm template t deploy/charts/tenant -f $$t > /dev/null && echo ok; \
-	done
+chart-render: ## Render every chart for every cloud and tenant (no cluster needed)
+	@set -e; \
+	if [ -d $(CHART) ]; then \
+	  for v in values-kind values-eks values-aks values-gke; do \
+	    printf "harbor-api %-22s " $$v; helm template harbor-api $(CHART) -f $(CHART)/$$v.yaml > /dev/null; echo ok; \
+	  done; \
+	  printf "harbor-api %-22s " "+serviceMonitor"; helm template harbor-api $(CHART) --set serviceMonitor.enabled=true > /dev/null; echo ok; \
+	fi; \
+	if [ -d deploy/charts/tenant ]; then \
+	  for t in tenants/*.yaml; do \
+	    printf "tenant     %-22s " $$(basename $$t .yaml); helm template t deploy/charts/tenant -f $$t > /dev/null; echo ok; \
+	  done; \
+	  printf "tenant     %-22s " "alpha+externalSecret"; helm template t deploy/charts/tenant -f tenants/alpha.yaml \
+	    --set ark.model.apiKeySecret.externalSecret.enabled=true > /dev/null; echo ok; \
+	fi
 
 tenant: ## Scaffold a tenant file: make tenant NAME=delta TIER=standard
 	./scripts/new-tenant.sh $(NAME) $(TIER)
@@ -83,11 +92,13 @@ kind-down: ## Delete the local cluster
 	kind delete cluster --name $(KIND)
 
 tf-fmt: ## Check Terraform formatting
-	terraform fmt -check -recursive infra
+	@if [ -d infra ]; then terraform fmt -check -recursive infra; else echo "skip: no infra yet"; fi
 
 tf-validate: ## Validate every Terraform module and env (no cloud calls)
-	@for d in infra/modules/* infra/envs/*; do \
-	  echo "--- $$d"; terraform -chdir=$$d init -backend=false -input=false > /dev/null && terraform -chdir=$$d validate; \
+	@set -e; \
+	if [ ! -d infra ]; then echo "skip: no infra yet"; exit 0; fi; \
+	for d in infra/modules/* infra/envs/*; do \
+	  echo "--- $$d"; terraform -chdir=$$d init -backend=false -input=false > /dev/null; terraform -chdir=$$d validate; \
 	done
 
 teardown: ## Destroy a cloud env: make teardown CLOUD=aws|azure|gcp

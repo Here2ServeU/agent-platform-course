@@ -50,6 +50,18 @@ podDisruptionBudget:
 networkPolicy:
   enabled: true
 
+# Lesson 11: Prometheus scrapes /metrics through a ServiceMonitor
+# (needs the kube-prometheus-stack CRDs).
+serviceMonitor:
+  enabled: false
+  interval: 15s
+  labels:
+    release: kube-prometheus-stack
+
+# Lesson 11: share of whereami requests that fail on purpose. "0" = off.
+chaos:
+  errorRate: "0"
+
 nodeSelector: {}
 tolerations: []
 affinity: {}

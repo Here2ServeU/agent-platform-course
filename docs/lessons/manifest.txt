@@ -1,0 +1,100 @@
+# Which files each lesson adds. Used by scripts/build-lesson-history.py.
+# Patterns use shell-style wildcards; "*" also matches across folders.
+# A file belongs to the FIRST lesson whose pattern matches it. Every file in the repo
+# must match some lesson, or the script stops and lists the strays.
+# Files that keep changing (README, Makefile, values.yaml) appear in their final form
+# at the lesson that first needs them.
+
+[00] Welcome: the finished harbor, the map, the rules
+README.md
+LICENSE
+.gitignore
+.editorconfig
+PROGRESS.md
+CHANGELOG.md
+docs/lessons/00-welcome.md
+docs/lessons/manifest.txt
+docs/course-world.md
+docs/labs.md
+docs/recording/*
+docs/content-hooks.md
+docs/assets/*
+scripts/check-prereqs.sh
+scripts/build-lesson-history.py
+
+[01] The cargo: one service in one container
+services/api/*
+compose.yaml
+pyproject.toml
+Makefile
+scripts/smoke.sh
+docs/lessons/01-*
+
+[02] The inspection station: tests and CI
+tests/*
+.github/workflows/ci.yml
+.github/CODEOWNERS
+.github/pull_request_template.md
+.github/ISSUE_TEMPLATE/*
+.pre-commit-config.yaml
+CONTRIBUTING.md
+docs/lessons/02-*
+
+[03] The practice harbor: kind and Helm
+deploy/kind/*
+deploy/charts/harbor-api/*
+docs/adr/0002-*
+docs/adr/0005-*
+docs/lessons/03-*
+
+[04] The blueprint office: Terraform, remote state, tags
+infra/*
+scripts/teardown.sh
+docs/ARCHITECTURE.md
+docs/adr/0003-*
+docs/lessons/04-*
+
+[05] The AWS harbor: EKS
+docs/adr/0001-*
+docs/lessons/05-*
+
+[06] The Azure harbor: AKS
+docs/lessons/06-*
+
+[07] The Google harbor: GKE
+docs/adr/0008-*
+docs/lessons/07-*
+
+[08] The berths: many tenants, one platform
+deploy/charts/tenant/*
+tenants/*
+scripts/new-tenant.sh
+docs/runbooks/tenant-quota-exhausted.md
+docs/lessons/08-*
+
+[09] The crew: AI agents per tenant with ARK
+deploy/ark/*
+deploy/external-secrets/*
+docs/adr/0007-*
+docs/lessons/09-*
+
+[10] The harbor master's logbook: GitOps
+deploy/gitops/*
+docs/adr/0006-*
+docs/lessons/10-*
+
+[11] The control tower: SLOs, alerts, cost per tenant
+deploy/observability/*
+scripts/traffic.sh
+docs/runbooks/api-high-error-rate.md
+docs/lessons/11-*
+
+[12] The customs seal: supply chain and keyless deploys
+.github/workflows/*
+.github/renovate.json
+.trivyignore
+SECURITY.md
+docs/oidc-setup.md
+docs/adr/0004-*
+scripts/verify-release.sh
+docs/lessons/12-*

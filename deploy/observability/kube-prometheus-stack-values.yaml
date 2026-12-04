@@ -1,0 +1,28 @@
+# kube-prometheus-stack (lesson 11). Install into the "monitoring" namespace.
+prometheus:
+  prometheusSpec:
+    retention: 2d                 # a course cluster, not a long-term store
+    # Pick up every ServiceMonitor and PrometheusRule in the cluster, not only
+    # the ones carrying this release's label.
+    serviceMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+    resources:
+      requests:
+        cpu: 100m
+        memory: 512Mi
+
+grafana:
+  admin:
+    existingSecret: grafana-admin  # created by hand; never commit a password
+    userKey: admin-user
+    passwordKey: admin-password
+  sidecar:
+    dashboards:
+      enabled: true
+      label: grafana_dashboard
+      searchNamespace: ALL
+
+# Copy the tenant label onto kube_namespace_labels so cost can be grouped by tenant.
+kube-state-metrics:
+  metricLabelsAllowlist:
+    - namespaces=[platform.course/tenant]

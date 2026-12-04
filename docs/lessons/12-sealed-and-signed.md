@@ -38,10 +38,10 @@ tag ──► build ──► scan ──► SBOM ──► sign (keyless) ─�
 
 **I do → we do → you do.** Start from `git switch lesson-12-start`.
 
-1. Set up OIDC trust for GitHub on each cloud (role, app registration, workload identity pool)
+1. Set up OIDC trust for GitHub on each cloud, following `docs/oidc-setup.md` (do this before recording)
 2. Add the repo variables `deploy.yml` reads
 3. Tag `v1.0.0` and watch `release` run
-4. `cosign verify` the image
+4. `./scripts/verify-release.sh OWNER/REPO v1.0.0`
 5. FINAL RECAP: light the whole map, then `make teardown` on every cloud
 
 ---
@@ -78,7 +78,7 @@ Compare with the answer: `git diff lesson-12-start..v1.0.0`
 | Tag | `v1.0.0`: Sealed and signed |
 | Block added | the customs seal / you can prove what's in every box and who packed it / OIDC deploys, SBOM, signed images, scans |
 | Where it lives | customs · `.github/workflows/release.yml`, `deploy.yml`, `security.yml` |
-| You-do checklist | 1) Set up OIDC trust for GitHub on each cloud 2) Add the repo variables deploy.yml reads 3) Tag v1.0.0 and watch release run 4) cosign verify the image 5) FINAL RECAP: light the whole map, then make teardown on every cloud |
+| You-do checklist | 1) Set up OIDC trust for GitHub on each cloud, following docs/oidc-setup.md 2) Add the repo variables deploy.yml reads 3) Tag v1.0.0 and watch release run 4) ./scripts/verify-release.sh OWNER/REPO v1.0.0 5) FINAL RECAP: light the whole map, then make teardown on every cloud |
 | Checkpoint | `cosign verify … → `Verified OK`; all CI badges green; whereami on three clouds` |
 | Stuck? cards | `Not authorized to perform sts:AssumeRoleWithWebIdentity` · Trivy fails the build on a base-image CVE |
 | Recall question | Name every block on the map, using all three of its names. |

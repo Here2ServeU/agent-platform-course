@@ -7,10 +7,11 @@ Only the environment variables change, so the app can tell you where it lives.
 from __future__ import annotations
 
 import logging
+import random
 import time
 from collections.abc import Awaitable, Callable
 
-from fastapi import FastAPI, Request, Response
+from fastapi import FastAPI, HTTPException, Request, Response
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
 
 from app.config import get_settings
@@ -91,6 +92,9 @@ def readyz() -> dict[str, str]:
 @app.get("/api/v1/whereami")
 def whereami() -> dict[str, str]:
     """The course's proof moment: the same code reports which cloud it runs on."""
+    # Lesson 11 breaks the API on purpose by setting CHAOS_ERROR_RATE (0 = off).
+    if settings.chaos_error_rate and random.random() < settings.chaos_error_rate:  # noqa: S311
+        raise HTTPException(status_code=500, detail="injected failure (CHAOS_ERROR_RATE)")
     return {
         "service": settings.service_name,
         "version": settings.version,

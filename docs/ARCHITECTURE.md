@@ -50,4 +50,4 @@ flowchart TB
 
 ## What isn't here yet (by design)
 
-Lessons 10–12 add GitOps, observability, and the supply chain. Each lesson adds its files with its tag, so the repo at any tag runs on its own. Production hardening beyond the course (multi-region, private clusters with bastions, policy engines like Kyverno or Gatekeeper) is listed in [ADR 0008](adr/0008-scope.md).
+Each lesson adds its files with its tag (see `docs/labs.md`), so the repo at any tag runs on its own. Model tokens per tenant and a trace backend are left for after you pin the ARK version (see `deploy/observability/README.md`). Production hardening beyond the course (multi-region, private clusters with bastions, policy engines like Kyverno or Gatekeeper) is listed in [ADR 0008](adr/0008-scope.md).

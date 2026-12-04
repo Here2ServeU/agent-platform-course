@@ -40,7 +40,7 @@ Query (work order) ──► Agent (prompt + model + tools) ──► Model (app
 **I do → we do → you do.** Start from `git switch lesson-09-start`.
 
 1. Install the ARK release you pinned in ADR 0007 (`kubectl explain agent.spec` to confirm the fields)
-2. Create the `model-credentials` secret in `tenant-alpha` (never in Git)
+2. Create the `model-credentials` secret in `tenant-alpha` by hand (never in Git). Then show the real-world way: `deploy/external-secrets/README.md`, including the guardrail that stops alpha reading bravo's key
 3. Set `ark.enabled: true` for alpha and upgrade the release
 4. Apply `samples/query.yaml` and read the answer
 5. Show that alpha's agent can't use bravo's model or secret
@@ -79,7 +79,7 @@ Compare with the answer: `git diff lesson-09-start..v0.9.0`
 | Tag | `v0.9.0`: The crew |
 | Block added | the crew / each tenant gets its own AI helpers / ARK: Model, Agent, MCPServer, Team, Query |
 | Where it lives | inside each berth · `deploy/ark/`, `deploy/charts/tenant/templates/ark.yaml` |
-| You-do checklist | 1) Install the ARK release you pinned in ADR 0007 2) Create the model-credentials secret in tenant-alpha 3) Set ark.enabled: true for alpha and upgrade the release 4) Apply samples/query.yaml and read the answer 5) Show that alpha's agent can't use bravo's model or secret |
+| You-do checklist | 1) Install the ARK release you pinned in ADR 0007 2) Create the model-credentials secret in tenant-alpha by hand 3) Set ark.enabled: true for alpha and upgrade the release 4) Apply samples/query.yaml and read the answer 5) Show that alpha's agent can't use bravo's model or secret |
 | Checkpoint | `kubectl -n tenant-alpha get agents,models,queries   →   `helper`, `default`, `hello-harbor` (status: done)` |
 | Stuck? cards | `no matches for kind "Agent"` · The Query hangs, then errors |
 | Recall question | Which ARK resource is the work order, and where does its answer appear? |

@@ -39,11 +39,11 @@ app + ARK ──OTel──► collector (redacts prompts) ──► Prometheus/G
 
 **I do → we do → you do.** Start from `git switch lesson-11-start`.
 
-1. Install kube-prometheus-stack and an OTel Collector with a redaction processor
-2. Scrape `/metrics` from the Harbor API
-3. Add the SLO recording rules and burn-rate alerts
-4. Break the app (return 500s) and watch the alert fire
-5. Open `docs/runbooks/api-high-error-rate.md` and follow it
+1. Install the stack and the collector, exactly as in `deploy/observability/README.md`
+2. Turn on scraping: `helm upgrade harbor-api … --set serviceMonitor.enabled=true`
+3. Apply `slo-rules.yaml`, `tenant-cost-rules.yaml`, and `dashboard.yaml`
+4. Start `./scripts/traffic.sh`, then break it: `--set chaos.errorRate=0.5`
+5. Watch `HarborApiErrorBudgetBurn` fire (about 12 minutes, so cut away), then follow `docs/runbooks/api-high-error-rate.md` and `helm rollback`
 
 ---
 
@@ -78,8 +78,8 @@ Compare with the answer: `git diff lesson-11-start..v0.11.0`
 |---|---|
 | Tag | `v0.11.0`: The control tower |
 | Block added | the control tower / we see every ship and hear the alarm before a crash / OpenTelemetry + Prometheus + Grafana + SLO alerts |
-| Where it lives | the tower · `deploy/observability/` (built in this lesson) |
-| You-do checklist | 1) Install kube-prometheus-stack and an OTel Collector with a redaction processor 2) Scrape /metrics from the Harbor API 3) Add the SLO recording rules and burn-rate alerts 4) Break the app 5) Open docs/runbooks/api-high-error-rate.md and follow it |
+| Where it lives | the tower · `deploy/observability/`, `scripts/traffic.sh` |
+| You-do checklist | 1) Install the stack and the collector, exactly as in deploy/observability/README.md 2) Turn on scraping: helm upgrade harbor-api … --set serviceMonitor.enabled=true 3) Apply slo-rules.yaml, tenant-cost-rules.yaml, and dashboard.yaml 4) Start ./scripts/traffic.sh, then break it: --set chaos.errorRate=0.5 5) Watch HarborApiErrorBudgetBurn fire |
 | Checkpoint | `The alert `HarborApiErrorBudgetBurn` goes from Pending to Firing, then resolves after the fix` |
 | Stuck? cards | No data in Grafana · Prompts show up in traces |
 | Recall question | What's the difference between an SLO and an alert? |
