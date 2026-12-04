@@ -59,11 +59,9 @@ resource "azurerm_kubernetes_cluster" "this" {
     network_policy      = "cilium"
   }
 
-  dynamic "api_server_access_profile" {
-    for_each = length(var.api_server_authorized_ip_ranges) > 0 ? [1] : []
-    content {
-      authorized_ip_ranges = var.api_server_authorized_ip_ranges
-    }
+  # Only these CIDRs can reach the API server (your own IP for the course).
+  api_server_access_profile {
+    authorized_ip_ranges = var.api_server_authorized_ip_ranges
   }
 
   oms_agent {

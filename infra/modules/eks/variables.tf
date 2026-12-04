@@ -42,9 +42,13 @@ variable "node_max" {
 }
 
 variable "public_endpoint_cidrs" {
-  description = "Who may reach the public API endpoint. Set to your own IP for the course."
+  description = "Who may reach the public API endpoint, e.g. [\"203.0.113.10/32\"] (your own IP)."
   type        = list(string)
-  default     = []
+
+  validation {
+    condition     = length(var.public_endpoint_cidrs) > 0 && !contains(var.public_endpoint_cidrs, "0.0.0.0/0")
+    error_message = "Set at least one CIDR and never 0.0.0.0/0."
+  }
 }
 
 variable "tags" {

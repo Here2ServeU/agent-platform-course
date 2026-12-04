@@ -47,9 +47,13 @@ variable "node_max" {
 }
 
 variable "master_authorized_cidrs" {
-  description = "Who may reach the control plane. Set to your own IP for the course."
+  description = "Who may reach the control plane, e.g. [\"203.0.113.10/32\"] (your own IP)."
   type        = list(string)
-  default     = []
+
+  validation {
+    condition     = length(var.master_authorized_cidrs) > 0
+    error_message = "Set at least one CIDR; an open control plane is not allowed."
+  }
 }
 
 variable "deletion_protection" {

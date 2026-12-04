@@ -1,0 +1,15 @@
+# Accepted risks. Every entry needs a reason and an owner; review each quarter.
+
+# Node security group egress to 0.0.0.0/0 (terraform-aws-modules/eks "egress_all").
+# Nodes must reach ECR, the EKS API, and package mirrors through the NAT gateway.
+# Pod-level egress is restricted by Kubernetes NetworkPolicy (tenant chart).
+# Owner: platform. Revisit if we move to VPC endpoints only.
+AWS-0104
+AVD-AWS-0104
+
+# EKS public API endpoint. The course runs kubectl from learners' laptops without a
+# bastion or VPN (ADR 0008). Mitigation: public_access_cidrs is required, must not be
+# 0.0.0.0/0 (variable validation), and the private endpoint is also on.
+# Owner: platform. Production: set cluster_endpoint_public_access = false.
+AWS-0040
+AVD-AWS-0040
