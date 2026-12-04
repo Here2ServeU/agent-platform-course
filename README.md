@@ -131,4 +131,12 @@ scripts/             prereqs, smoke test, new tenant, teardown
 
 Every ID, account, address, and endpoint in this repo is synthetic. Numbers marked * are practice numbers until they're measured.
 
-© Emmanuel Naweji. All rights reserved. See [LICENSE](LICENSE).
+## License and attribution
+
+This course is open source under the [MIT License](LICENSE). You are free to use, copy, and adapt this code in your own projects and at work, as long as you keep the copyright and license notice.
+
+**Agent Platform Course** by **Transformed 2 Succeed (T2S)**, taught by **Emmanuel Naweji**, Ph.D. Researcher in applied Agentic AI and Robotics for highly regulated environments.
+
+If this course helped you, a credit like this in your project's README is appreciated:
+
+> Based on the Agent Platform Course by Transformed 2 Succeed (T2S), taught by Emmanuel Naweji.
