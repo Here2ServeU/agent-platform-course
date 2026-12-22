@@ -2,9 +2,6 @@
 
 **Build one multi-tenant platform for AI agents (ARK on Kubernetes) and run it on Amazon EKS, Azure AKS, and Google GKE, starting from zero, one tagged block at a time.**
 
-![The finished platform](docs/assets/finished-platform.gif)
-`[PLACEHOLDER: record a GIF of v1.0: whereami on three clouds, a tenant onboarded by PR, an ARK query answered]`
-
 ```bash
 make setup && make up && ./scripts/smoke.sh    # the first block, running in about 2 minutes
 ```
@@ -108,9 +105,9 @@ Lessons 01–04 and 08 (on kind) are free. Cloud lessons cost money **while clus
 
 | Cloud (dev env as written) | Main cost drivers | Est. per day* |
 |---|---|---|
-| AWS EKS | control-plane hourly fee, 2× t3.large, 1 NAT gateway | [PLACEHOLDER: measure on your run] |
-| Azure AKS | Free-tier control plane, 1–3× D2s_v5, Log Analytics | [PLACEHOLDER: measure on your run] |
-| Google GKE | zonal cluster fee (check the free-tier credit), 1–3× e2-standard-2 | [PLACEHOLDER: measure on your run] |
+| AWS EKS | control-plane hourly fee, 2× t3.large, 1 NAT gateway | Not yet measured |
+| Azure AKS | Free-tier control plane, 1–3× D2s_v5, Log Analytics | Not yet measured |
+| Google GKE | zonal cluster fee (check the free-tier credit), 1–3× e2-standard-2 | Not yet measured |
 
 \* Check each cloud's pricing calculator before recording. Every resource carries `owner`, `environment`, `course`, and `managed-by` tags so you can filter the bill.
 
