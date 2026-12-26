@@ -1,5 +1,8 @@
 # How the labs work: start branches and answer tags
 
+> **Not published yet.** The start branches and answer tags come out as each lesson is recorded. The "Tag cut" column in
+> [PROGRESS.md](../PROGRESS.md) shows which ones are ready. Until then, work on `main`: every file you need is already there.
+
 Every lesson has two Git refs in the course repo:
 
 | Ref | What it holds |

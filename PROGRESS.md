@@ -1,4 +1,30 @@
-# Progress: 0 of 12 blocks built
+# Your progress
+
+Type an `x` between the brackets when you finish: `[x]`. There's no clock.
+
+**Set up**
+- [ ] `make setup` finished, and I have the tools for Lesson 1
+
+**The 12 lessons**
+- [ ] Lesson 1: One command starts your platform's first piece.
+- [ ] Lesson 2: A broken change can't slip through.
+- [ ] Lesson 3: You run real Kubernetes, for free.
+- [ ] Lesson 4: You can plan a whole cloud before you spend a cent.
+- [ ] Lesson 5: Your box runs on AWS, and you didn't change a line of code.
+- [ ] Lesson 6: The same box runs on two clouds.
+- [ ] Lesson 7: One box, three clouds, no code changes.
+- [ ] Lesson 8: Many tenants, one platform, and nobody can reach their neighbor.
+- [ ] Lesson 9: Each tenant has its own AI helper, in its own berth.
+- [ ] Lesson 10: One merge adds a tenant to every harbor.
+- [ ] Lesson 11: You hear about the problem before your users call.
+- [ ] Lesson 12: You built it from zero. You are a builder.
+
+**Make it stick**
+- [ ] I taught one lesson back to someone in one sentence
+- [ ] I broke something on purpose, and fixed it
+- [ ] I tore down every cloud harbor that I built
+
+## Where the course is today
 
 | # | Block | Tag | Lesson written | Recorded | Tag cut |
 |---|---|---|---|---|---|

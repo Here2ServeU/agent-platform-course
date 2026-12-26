@@ -1,42 +1,62 @@
-# Lesson 04 — The blueprint office: Terraform, remote state, and tags (recap 1)
+# Lesson 4: The Blueprint Office (Terraform)
 
-**Tag:** `v0.4.0` · **Time:** 30–45 minutes · **Map:** 4 of 12 blocks built
-**Status:** OUTLINE: steps and expected output get finalized when this lesson is recorded.
+30–45 minutes* · free to plan, no harbor is built · version `v0.4.0`
 
-> Goal: add **the blueprint office** (we draw the harbor before we build it).
+> **Core idea:** Draw it before you build it.
 
----
+> **Draft lesson.** The steps are ready to read and try. The exact output is confirmed when the video is recorded.
 
-## 1. SEE IT
+**Before you start:** open your terminal in the course folder, `agent-platform-course`.
+**Remember this?** What brought your deleted copy back? *(The Deployment keeps its promise of 2 copies.)*
+Type every command exactly as written, from the course folder.
+
+## The story
+
+A builder never pours concrete from memory. The blueprint is reviewed, stored safely, and only one crew builds from it at a time.
+
+**Your station:** number 4 of 12. You draw the blueprint.
+
+```text
+pack -> check -> practice -> [DRAW] -> AWS -> Azure -> Google -> berths -> crew -> logbook -> tower -> seal
+```
+
+**Three steps today:**
+
+1. **Read** a blueprint
+2. **Lock** the master copy in a safe place
+3. **Plan** out loud, before you build
+
+## See it first
 
 `make tf-validate` checks all three cloud blueprints without spending a cent.
 
 ---
 
-## 2. UNDERSTAND IT
+## New words
 
-**Concrete.** A builder never pours concrete from memory. The blueprint is reviewed, stored safely, and only one crew builds from it at a time.
+| In the harbor | Plain words | Real word |
+|---|---|---|
+| The blueprint | infrastructure written as code | **Terraform** |
+| The master copy in the safe | the one true record | **remote state (S3 / Azure Blob / GCS)** |
+| One crew at a time | no two builds collide | **state locking** |
 
-**Picture.**
+<details>
+<summary>More words, for later in this lesson</summary>
+
+- **tags / labels**: who pays for what *(the owner's name on every crate)*
+</details>
+
+## The picture
 
 ```
 module (reusable design) + env (dev settings) + remote state (the master copy, locked) ──► plan ──► review ──► apply
 ```
 
-**Real.**
-
-| Metaphor | Plain words | Real term |
-|---|---|---|
-| the blueprint | infrastructure written as code | **Terraform** |
-| the master copy in the safe | the one true record | **remote state (S3 / Azure Blob / GCS)** |
-| one crew at a time | no two builds collide | **state locking** |
-| the owner's name on every crate | who pays for what | **tags / labels** |
-
 ---
 
-## 3. BUILD IT
+## Build it
 
-**I do → we do → you do.** Start from `git switch lesson-04-start`.
+**Guess first:** will checking three cloud blueprints cost any money?
 
 1. Read `infra/modules/eks/main.tf` top to bottom (VPC, then the cluster)
 2. Create a state bucket for your cloud and copy `backend.hcl.example`
@@ -46,45 +66,68 @@ module (reusable design) + env (dev settings) + remote state (the master copy, l
 
 ---
 
-## 4. CHECK IT
+## Break it, then fix it
 
+Smudge the blueprint. In `infra/modules/eks/main.tf`, delete the last closing `}` and save. Then run:
+
+```bash
+make tf-validate
 ```
-make tf-fmt tf-validate   →   `Success! The configuration is valid.` ×6
+
+**You should see** an error with the file's name and a line number. Nothing was built, so nothing broke, and it cost nothing.
+Put the `}` back, and run it again.
+
+## Lab
+
+**Your job:** plan a harbor, without building it.
+
+Close this page, and do the steps in **Build it** again from memory. Peek only when you must. Tick them off:
+
+- [ ] Read `infra/modules/eks/main.tf` top to bottom (VPC, then the cluster)
+- [ ] Create a state bucket for your cloud and copy `backend.hcl.example`
+- [ ] `terraform init -backend-config=backend.hcl`
+- [ ] `terraform plan` and read it out loud: what will be created?
+- [ ] RECAP: name every block on the map before it's revealed
+
+## Checkpoint
+
+```bash
+make tf-fmt tf-validate
 ```
 
-Compare with the answer: `git diff lesson-04-start..v0.4.0`
+**You should see** `Success! The configuration is valid.` ×6.
 
-### Stuck?
+## Stuck?
 
-| You see | Fix |
-|---|---|
-| `Error: Backend initialization required` | Run `terraform init -backend-config=backend.hcl` first. |
-| `Unsupported argument` in a module | Your provider version is older than the pin. Run `terraform init -upgrade`. |
+| You see | What it means | Do this |
+|---|---|---|
+| `Error: Backend initialization required` | Terraform doesn't know where the master copy is yet | Run `terraform init -backend-config=backend.hcl` first. |
+| `Unsupported argument` in a module | Your plugin is older than the blueprint needs | Your provider version is older than the pin. Run `terraform init -upgrade`. |
+
+## Self-check
+
+1. Why lock the master copy?
+2. What's the difference between plan and apply?
+
+<details><summary>Answers</summary>
+
+1. So two people can't build at the same time and undo each other's work.
+2. Plan shows what would change. Apply changes it.
+</details>
+
+## Teach it back
+
+Say it to someone in one sentence, in your own words. Start with: "A blueprint comes first because..."
+
+## Your win
+
+**You can plan a whole cloud before you spend a cent.** Tick it off in [PROGRESS.md](../../PROGRESS.md).
+
+Go to **[Lesson 5: The AWS Harbor (EKS)](05-harbor-on-aws-eks.md)**.
+
+\* Planned or practice numbers, until they're measured.
 
 ---
 
-## 5. REMEMBER IT
-
-**Recall question:** *Why do we lock the state file, and what would happen without a lock?*
-
-**On the map:** **the blueprint office** lights up (Terraform modules + remote state).
-
----
-
-### Build-along sheet
-
-| Field | Value |
-|---|---|
-| Tag | `v0.4.0`: The blueprint office |
-| Block added | the blueprint office / we draw the harbor before we build it / Terraform modules + remote state |
-| Where it lives | the architect's office · `infra/modules/`, `infra/envs/` |
-| You-do checklist | 1) Read infra/modules/eks/main.tf top to bottom 2) Create a state bucket for your cloud and copy backend.hcl.example 3) terraform init -backend-config=backend.hcl 4) terraform plan and read it out loud: what will be created? 5) RECAP: name every block on the map before it's revealed |
-| Checkpoint | `make tf-fmt tf-validate   →   `Success! The configuration is valid.` ×6` |
-| Stuck? cards | `Error: Backend initialization required` · `Unsupported argument` in a module |
-| Recall question | Why do we lock the state file, and what would happen without a lock? |
-| Tiny next step | Re-read the map and say this block's three names out loud (1 minute) |
-
-### Recording cues
-
-- **30-second demo moment:** One `terraform plan` that lists a whole cluster before it exists.
-- Numbers marked * are practice numbers until measured on your own run.
+📚 Part of **ARK Agent Platform**, a T2S course. Get every course at
+**[transformed2succeed.com/membership](https://www.transformed2succeed.com/membership)**.

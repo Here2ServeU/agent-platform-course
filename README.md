@@ -1,23 +1,27 @@
-# Agent Platform Course: many tenants, AI agents, three clouds
+# ARK Agent Platform for AI/ML Systems
 
-**Build one multi-tenant platform for AI agents (ARK on Kubernetes) and run it on Amazon EKS, Azure AKS, and Google GKE, starting from zero, one tagged block at a time.**
+**Build one platform where many tenants each get their own AI agents, safely. It runs on Amazon, Azure and Google Cloud from the same box.**
 
-```bash
-make setup && make up && ./scripts/smoke.sh    # the first block, running in about 2 minutes
-```
+A hands-on course by **Emmanuel Naweji** · Transformed 2 Succeed (T2S). Plain, everyday words. The first 4 lessons are free on your
+own computer.
 
----
+## Start here
 
-## What you'll have at the end (v1.0)
+1. Follow **[START-HERE.md](START-HERE.md)**. Watch one setup video, and download the course.
+2. See the **[finished harbor](docs/lessons/00-welcome.md)** first.
+3. Open **[Lesson 1](docs/lessons/01-the-cargo.md)**. One command starts your first piece.
 
-- **Three clusters** (EKS, AKS, GKE), built with Terraform, with remote state, tags, and a teardown command
-- **Many tenants on each cluster.** Each one gets its own namespace, quota, RBAC, default-deny network policy, and workload identity.
-- **AI agents per tenant with ARK.** Each tenant has a Model, Agents, MCP tools, Teams, and Queries, kept as reviewed YAML.
-- **Tenants onboard by pull request.** One file in `tenants/`, and Argo CD rolls it out to every cluster.
-- **A control tower.** OpenTelemetry (prompts redacted), Prometheus, Grafana, one SLO with a burn-rate alert, and cost per tenant.
-- **A sealed supply chain.** CI on every PR, scans, an SBOM, signed images, and OIDC deploys with no long-lived keys.
+> **Where the course is today:** Lesson 1 is complete. Lessons 2 to 12 are drafts that you can read and try. Each one is confirmed
+> when its video is recorded. See [PROGRESS.md](PROGRESS.md).
 
-## The course-world map: the harbor
+## The promise
+
+> By the end, you add a tenant with one file. They get their own space, their own limits and their own AI agents, on any of three
+> clouds. You can watch it, fix it, and prove what you shipped.
+
+## The one picture
+
+**The platform is a harbor.** Each lesson lights one block. A **tenant** is one team that shares it.
 
 ```mermaid
 flowchart LR
@@ -46,39 +50,41 @@ flowchart LR
   S --> E & A & G
 ```
 
-> **Start at v0.1. Your map starts empty.** Each lesson lights up one block.
+## The journey: 12 lessons
 
-## The lessons
+| Lesson | Title | Core idea | Your win |
+|:-:|---|---|---|
+| 1 | [The Cargo (Containers)](docs/lessons/01-the-cargo.md) | *Pack it once. Run it anywhere.* | One command starts your platform's first piece. |
+| 2 | [The Inspection Station (Tests and CI)](docs/lessons/02-the-inspection-station.md) | *No box ships without a check.* | A broken change can't slip through. |
+| 3 | [The Practice Harbor (kind and Helm)](docs/lessons/03-the-practice-harbor.md) | *Practice on a free harbor first.* | You run real Kubernetes, for free. |
+| 4 | [The Blueprint Office (Terraform)](docs/lessons/04-the-blueprint-office.md) | *Draw it before you build it.* | You can plan a whole cloud before you spend a cent. |
+| 5 | [The AWS Harbor (EKS)](docs/lessons/05-harbor-on-aws-eks.md) | *AWS runs the port. You bring the cargo.* | Your box runs on AWS, and you didn't change a line of code. |
+| 6 | [The Azure Harbor (AKS)](docs/lessons/06-harbor-on-azure-aks.md) | *A new port. The same box.* | The same box runs on two clouds. |
+| 7 | [The Google Harbor (GKE)](docs/lessons/07-harbor-on-google-gke.md) | *Choose a port by price or place, not because you're stuck.* | One box, three clouds, no code changes. |
+| 8 | [The Berths (Many Tenants)](docs/lessons/08-the-berths.md) | *Every tenant gets a fence, a limit and a key.* | Many tenants, one platform, and nobody can reach their neighbor. |
+| 9 | [The Crew (AI Agents with ARK)](docs/lessons/09-the-crew-ark.md) | *An agent is a prompt, a model and tools, inside a fence.* | Each tenant has its own AI helper, in its own berth. |
+| 10 | [The Harbor Master's Logbook (GitOps)](docs/lessons/10-the-harbor-masters-logbook.md) | *If it's in the book, it's in the harbor.* | One merge adds a tenant to every harbor. |
+| 11 | [The Control Tower (Metrics, SLOs and Cost)](docs/lessons/11-the-control-tower.md) | *Hear the alarm before the crash.* | You hear about the problem before your users call. |
+| 12 | [The Customs Seal (Signed Releases)](docs/lessons/12-sealed-and-signed.md) | *Prove what's in the box, and who packed it.* | You built it from zero. You are a builder. |
 
-| # | Tag | Block (metaphor → real term) | Lesson |
-|---|---|---|---|
-| 00 | — | The finished harbor, shown first | [Welcome](docs/lessons/00-welcome.md) |
-| 01 | v0.1.0 | The cargo → container image | [01](docs/lessons/01-the-cargo.md) |
-| 02 | v0.2.0 | The inspection station → CI | [02](docs/lessons/02-the-inspection-station.md) |
-| 03 | v0.3.0 | The practice harbor → kind + Helm | [03](docs/lessons/03-the-practice-harbor.md) |
-| 04 | v0.4.0 | The blueprint office → Terraform + remote state · *recap 1* | [04](docs/lessons/04-the-blueprint-office.md) |
-| 05 | v0.5.0 | The AWS harbor → EKS | [05](docs/lessons/05-harbor-on-aws-eks.md) |
-| 06 | v0.6.0 | The Azure harbor → AKS | [06](docs/lessons/06-harbor-on-azure-aks.md) |
-| 07 | v0.7.0 | The Google harbor → GKE | [07](docs/lessons/07-harbor-on-google-gke.md) |
-| 08 | v0.8.0 | The berths → multi-tenant isolation · *recap 2* | [08](docs/lessons/08-the-berths.md) |
-| 09 | v0.9.0 | The crew → ARK agents per tenant | [09](docs/lessons/09-the-crew-ark.md) |
-| 10 | v0.10.0 | The harbor master's logbook → GitOps (Argo CD) | [10](docs/lessons/10-the-harbor-masters-logbook.md) |
-| 11 | v0.11.0 | The control tower → OTel, SLOs, cost per tenant | [11](docs/lessons/11-the-control-tower.md) |
-| 12 | v1.0.0 | The customs seal → supply chain + OIDC · *final recap* | [12](docs/lessons/12-sealed-and-signed.md) |
+Tick each lesson off in [PROGRESS.md](PROGRESS.md). See the [course map](COURSE_MAP.md) for times and costs.
 
-Progress: see [PROGRESS.md](PROGRESS.md). **Members: start with [docs/labs.md](docs/labs.md)**. It explains how to copy the repo and use the lesson branches and tags. You'll need a free GitHub account.
+## What you'll have at the end (v1.0)
 
-## Prerequisites: set up your computer
+- **Three clusters** (EKS, AKS, GKE), built with Terraform, with remote state, tags, and a teardown command
+- **Many tenants on each cluster.** Each one gets its own namespace, quota, RBAC, default-deny network policy, and workload identity.
+- **AI agents per tenant with ARK.** Each tenant has a Model, Agents, MCP tools, Teams, and Queries, kept as reviewed YAML.
+- **Tenants onboard by pull request.** One file in `tenants/`, and Argo CD rolls it out to every cluster.
+- **A control tower.** OpenTelemetry (prompts redacted), Prometheus, Grafana, one SLO with a burn-rate alert, and cost per tenant.
+- **A sealed supply chain.** CI on every PR, scans, an SBOM, signed images, and OIDC deploys with no long-lived keys.
 
-No IT experience needed. Before you start, watch the setup video for your computer.
-It installs Git, Python and VS Code, one click at a time.
+## Check your work
 
-| Your computer | Video | Length |
-|---|---|---|
-| Mac | [How to Install Git, Python and Visual Studio Code on Mac](https://www.youtube.com/watch?v=8ZIiXg4XOY0) | about 16 min |
-| Windows | [How to Install Git, Python and Visual Studio Code on Windows](https://www.youtube.com/watch?v=f091sbQSv7I) | about 28 min |
-
-More setup videos: [youtube.com/@BuildWithEmmanuelN](https://www.youtube.com/@BuildWithEmmanuelN).
+| Command | What it tells you |
+|---|---|
+| `make setup` | Do you have the tools? |
+| `make check` | Is the code clean, and do the tests pass? |
+| `./scripts/smoke.sh` | Is your app up, and where does it live? |
 
 ## Every command
 
@@ -101,7 +107,7 @@ make help
 
 ## What it costs to run
 
-Lessons 01–04 and 08 (on kind) are free. Cloud lessons cost money **while clusters are running**, so tear down after each recording.
+Lessons 1 to 4, and 8 on the practice harbor, are free. Cloud lessons cost money **while clusters are running**, so tear down after each lesson.
 
 | Cloud (dev env as written) | Main cost drivers | Est. per day* |
 |---|---|---|
@@ -109,7 +115,14 @@ Lessons 01–04 and 08 (on kind) are free. Cloud lessons cost money **while clus
 | Azure AKS | Free-tier control plane, 1–3× D2s_v5, Log Analytics | Not yet measured |
 | Google GKE | zonal cluster fee (check the free-tier credit), 1–3× e2-standard-2 | Not yet measured |
 
-\* Check each cloud's pricing calculator before recording. Every resource carries `owner`, `environment`, `course`, and `managed-by` tags so you can filter the bill.
+\* Check each cloud's pricing calculator before you start. Every resource carries `owner`, `environment`, `course`, and `managed-by` tags so you can filter the bill.
+
+## Where this course fits
+
+This is **course 12 of 12**, the last one. Before it:
+[Zero to AI/ML Systems Engineering](https://github.com/Here2ServeU/zero-2-ai-systems-engineer).
+
+📚 Get every course at **[transformed2succeed.com/membership](https://www.transformed2succeed.com/membership)**.
 
 ## Repo layout
 
