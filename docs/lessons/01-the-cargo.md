@@ -1,12 +1,29 @@
-# Lesson 01 — The cargo: one service in one container
+# Lesson 1: The Cargo (Containers)
 
-**Tag:** `v0.1.0` · **Time:** about 25 minutes · **Map:** 1 of 12 blocks built
+about 25 minutes* · free, on your own computer · version `v0.1.0`
 
-> Goal: run the Harbor API on your laptop with one command, and see it tell you where it lives.
+> **Core idea:** Pack it once. Run it anywhere.
 
----
+**Before you start:** finish [START-HERE.md](../../START-HERE.md).
+Type every command exactly as written, from the course folder.
 
-## 1. SEE IT
+## The story
+
+A shipping container holds the same cargo whether it sits on a truck, a train, or a ship. The truck doesn't need to know what's inside.
+
+**Your station:** number 1 of 12. You pack the cargo.
+
+```text
+[PACK] -> check -> practice -> draw -> AWS -> Azure -> Google -> berths -> crew -> logbook -> tower -> seal
+```
+
+**Three steps today:**
+
+1. **Build** the box, and start it
+2. **Ask** it where it lives
+3. **Change** a setting, not the code
+
+## See it first
 
 Run this, then open the link:
 
@@ -25,25 +42,19 @@ By lesson 07 the **same container** answers `"cloud":"aws"`, `"azure"`, and `"gc
 
 ---
 
-## 2. UNDERSTAND IT
+## New words
 
-**Concrete.** A shipping container holds the same cargo whether it sits on a truck, a train, or a ship. The truck doesn't need to know what's inside.
-
-**Picture.**
-
-```
- your code + Python + libraries  ──►  [ container image ]  ──►  runs the same on
-                                                                laptop · EKS · AKS · GKE
-```
-
-**Real.**
-
-| Metaphor | Plain words | Real term |
+| In the harbor | Plain words | Real word |
 |---|---|---|
-| the cargo | our app and everything it needs | **container image** |
-| the label on the box | where it came from and which version | **image tag** (`harbor-api:local`) |
-| the shipping manifest | settings handed in at the dock | **environment variables** |
-| the dock worker's checklist | "is it alive? is it ready?" | **health and readiness endpoints** |
+| The cargo | our app and everything it needs | **container image** |
+| The shipping manifest | settings handed in at the dock | **environment variables** |
+| The dock worker's checklist | "is it alive? is it ready?" | **health and readiness endpoints** |
+
+<details>
+<summary>More words, for later in this lesson</summary>
+
+- **image tag** (`harbor-api:local`): where it came from and which version *(the label on the box)*
+</details>
 
 Three files do all the work:
 
@@ -51,16 +62,24 @@ Three files do all the work:
 - `services/api/app/config.py` — reads settings from environment variables (no secrets in code, ever)
 - `services/api/Dockerfile` — packs the app into a small image that runs as a **non-root** user
 
+## The picture
+
+```
+ your code + Python + libraries  ──►  [ container image ]  ──►  runs the same on
+                                                                laptop · EKS · AKS · GKE
+```
+
 ---
 
-## 3. BUILD IT
+## Build it
 
-**I do (watch):** open `services/api/app/main.py`. Find `whereami()`. It returns five values, all from `config.py`.
+**Guess first:** the app doesn't know where it is. What will it say when you ask?
 
-**We do (together):**
+**First, look.** Open `services/api/app/main.py`. Find `whereami()`. It returns five values, all from `config.py`.
+
+**Now start it:**
 
 ```bash
-git switch lesson-01-start
 make setup        # creates .venv and installs tools (once)
 make up           # builds the image and starts it
 make logs         # Ctrl+C to stop following
@@ -72,11 +91,27 @@ Each request prints one JSON log line, like this:
 {"time": "...", "level": "INFO", "logger": "harbor-api", "message": "request", "route": "/api/v1/whereami", "method": "GET", "status": 200, "duration_ms": 1.4}
 ```
 
-**You do (alone):** change `CLUSTER_NAME` in `compose.yaml` to `my-first-dock`, then run `make up` again. Confirm that `whereami` shows the new name. You changed the behavior without touching code.
-
 ---
 
-## 4. CHECK IT
+## Break it, then fix it
+
+Tell the box a lie. In `compose.yaml`, change `CLOUD_PROVIDER: local` to `CLOUD_PROVIDER: moon`. Then run:
+
+```bash
+make up
+curl http://localhost:8080/api/v1/whereami
+```
+
+**You should see** `"cloud":"moon"`. The app believes what it's told. It has no idea where it really is, and that's the point:
+**the same box can go anywhere, but a wrong setting is still wrong.** Put `local` back, and run `make up` again.
+
+## Lab
+
+**Your job:** give your dock a name, without touching the code.
+
+Change `CLUSTER_NAME` in `compose.yaml` to `my-first-dock`, then run `make up` again. Confirm that `whereami` shows the new name. You changed the behavior without touching code.
+
+## Checkpoint
 
 ```bash
 ./scripts/smoke.sh
@@ -90,43 +125,37 @@ You should see:
 {"service":"harbor-api", ... }
 ```
 
-Compare your work with the answer:
+## Stuck?
 
-```bash
-git diff lesson-01-start..v0.1.0
-```
+| You see | What it means | Do this |
+|---|---|---|
+| `Bind for 0.0.0.0:8080 failed: port is already allocated` | Another program uses that door | Something else uses port 8080. Run `make down`, or change `"8080:8080"` to `"8081:8080"` in `compose.yaml`. |
+| `Cannot connect to the Docker daemon` | Docker is closed, or still starting | Docker Desktop isn't running. Start it, wait for the whale icon to settle, and try again. |
 
-### Stuck?
+## Self-check
 
-| You see | Fix |
-|---|---|
-| `Bind for 0.0.0.0:8080 failed: port is already allocated` | Something else uses port 8080. Run `make down`, or change `"8080:8080"` to `"8081:8080"` in `compose.yaml`. |
-| `Cannot connect to the Docker daemon` | Docker Desktop isn't running. Start it, wait for the whale icon to settle, and try again. |
+1. Why does the app read its cloud name from a setting, and not from the code?
+2. What do `/healthz` and `/readyz` ask?
+
+<details><summary>Answers</summary>
+
+1. So the same box runs everywhere. Only the setting changes.
+2. Are you alive? Are you ready?
+</details>
+
+## Teach it back
+
+Say it to someone in one sentence, in your own words. Start with: "I pack my app in a container because..."
+
+## Your win
+
+**One command starts your platform's first piece.** Tick it off in [PROGRESS.md](../../PROGRESS.md).
+
+Go to **[Lesson 2: The Inspection Station (Tests and CI)](02-the-inspection-station.md)**.
+
+\* Planned or practice numbers, until they're measured.
 
 ---
 
-## 5. REMEMBER IT
-
-**Recall question (opens lesson 02):** *Why does the app read its cloud name from an environment variable instead of from code?*
-
-**On the map:** the first box is lit, **the cargo** (container image). Everything else in the course carries this box somewhere.
-
----
-
-### Build-along sheet
-
-| Field | Value |
-|---|---|
-| Tag | `v0.1.0`: the API runs locally in one command |
-| Block added | the cargo / our app in a box / container image |
-| Where it lives | the dock · `services/api/` |
-| You-do checklist | 1) `make setup` 2) `make up` 3) `curl …/whereami` 4) change `CLUSTER_NAME` 5) `make up` again |
-| Checkpoint | `./scripts/smoke.sh` → two ✔ and the JSON |
-| Stuck? cards | port 8080 in use · Docker not running |
-| Recall question | Why environment variables instead of code? |
-| Tiny next step | Run `make help` and read the list of commands (2 minutes) |
-
-### Recording cues
-
-- **30-second demo moment:** `curl …/whereami` showing `"cloud":"local"`, then a cut to the lesson 07 clip showing `"cloud":"gcp"`.
-- Keep the terminal font at 18 pt or larger, and keep the map in the corner of the screen.
+📚 Part of **ARK Agent Platform**, a T2S course. Get every course at
+**[transformed2succeed.com/membership](https://www.transformed2succeed.com/membership)**.

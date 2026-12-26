@@ -11,6 +11,9 @@ LICENSE
 .gitignore
 .editorconfig
 PROGRESS.md
+START-HERE.md
+COURSE_MAP.md
+GLOSSARY.md
 CHANGELOG.md
 docs/lessons/00-welcome.md
 docs/lessons/manifest.txt
